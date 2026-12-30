@@ -19,8 +19,10 @@ Boundary values are cut off, too. `field.laplace({"value": 0.75})` used 0 and -1
 
 `apply_operator` now converts integer and boolean data to `float` before it sets the boundary conditions, and the result is a `float` field. The original field keeps its type. Fields with a float or complex type are not affected.
 
-Two cases are not covered: if `out` is given, the result still has the type of that field, and with `bc=None` the values at the virtual points are used as they are.
+If `out` is given, the result is calculated as `float` and then converted to the type of that field. So an integer `out` still gets values without fractions, as before. With the numba backend, a `float` or `complex` field works as `out` now. This raised a `TypingError` before, because numba needs the same type for the input and the output.
 
-The new test compares `laplace`, `gradient` and `gradient_squared` for `bool`, `uint8` and `int` fields with the results of `float` fields. It fails without the change.
+With `bc=None`, the values at the virtual points are used as they are.
+
+One new test compares `laplace`, `gradient` and `gradient_squared` for `bool`, `uint8` and `int` fields with the results of `float` fields. The other one uses `int`, `float32`, `float` and `complex` fields as `out`, with the numba and scipy backends. Both fail without the change.
 
 Assisted by Claude Code
