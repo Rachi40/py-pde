@@ -1,0 +1,19 @@
+Repository: zwicker-group/py-pde
+Base: master
+Branch: Rachi40:fix/update-line-plot-range
+Title: Adjust the range of line plots when they are updated
+
+According to the documentation, the y-axis of line plots shows the data range if `ylim` is omitted. This is only true for the first frame. When the plot is updated, e.g., by `PlotTracker` or `movie`, the range is not adjusted, so the line leaves the plot if the values grow:
+
+```python
+import pde
+
+field = pde.ScalarField.from_expression(pde.UnitGrid([8]), "x/8")
+ref = field.plot(action="none")
+(10 * field)._update_plot(ref)
+print(ref.ax.get_ylim())  # (0.02, 0.98), although the data now reaches 9.4
+```
+
+The update now adjusts the range, similar to the color range of image plots. This also works for collections plotted with `merged`, including lines on the right axes. Ranges that were set with `ylim` or `ax_style` are not changed.
+
+Assisted by Claude Code

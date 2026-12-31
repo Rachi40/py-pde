@@ -1,0 +1,21 @@
+Repository: zwicker-group/py-pde
+Base: master
+Branch: Rachi40:fix/keep-streamplot-labels
+Title: Keep the labels of stream plots when they are updated
+
+Updating a stream plot clears the entire axes, so the labels, the title, and everything set with `ax_style` are missing after the first frame of a movie:
+
+```python
+import pde
+
+field = pde.VectorField.from_expression(pde.UnitGrid([8, 8]), ["y", "x"], label="Flow")
+ref = field.plot("streamplot", action="none")
+field._update_plot(ref)
+print(repr(ref.ax.get_xlabel()), repr(ref.ax.get_title()))  # '' '' instead of 'x' 'Flow'
+```
+
+The update now only replaces the stream lines and their arrows. The color of the first plot is reused, since matplotlib would otherwise choose the next color of the color cycle for every frame.
+
+The new test updates a plot twice and checks that the axes keep their properties and only contain the stream lines of the new field.
+
+Assisted by Claude Code

@@ -1,0 +1,25 @@
+Repository: zwicker-group/py-pde
+Base: master
+Branch: Rachi40:fix/keep-image-plot-options
+Title: Keep the options of image plots when they are updated
+
+`PlotTracker` and `movie` draw the first frame with `plot` and then only update the data. Some arguments of `plot` are not used for these updates:
+
+- Images of kind `merged` lose `colors`, `projection`, `background_color`, and `inverse_projection`. The colors even change with the default arguments, since the default projection is `max` for the plot, but `min` for the update.
+- `norm="centered"` loses the symmetric color range, because the update sets `vmin` and `vmax` one after the other and `CenteredNorm` only keeps the last one:
+
+  ```python
+  import pde
+
+  field = pde.ScalarField.from_expression(pde.UnitGrid([8, 8]), "x/2 - 3.6")
+  ref = field.plot(norm="centered", action="none")
+  print(ref.element.get_clim())  # (-3.35, 3.35)
+  field._update_plot(ref)
+  print(ref.element.get_clim())  # (-0.15, 0.15)
+  ```
+
+- `performance_goal` is ignored, so images of non-Cartesian grids are always updated with the faster method.
+
+The updates now use the same options as the original plot. The new tests check that updating a plot gives the same image as plotting the new data directly.
+
+Assisted by Claude Code

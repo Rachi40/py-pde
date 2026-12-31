@@ -1,0 +1,22 @@
+Repository: zwicker-group/py-pde
+Base: master
+Branch: Rachi40:fix/memory-storage-truncate-shape
+Title: Allow truncating `MemoryStorage` for data with a different shape
+
+A `MemoryStorage` with `write_mode="truncate"` removes the old data whenever it is used for writing. However, the shape of the new data is compared to the old one before this happens, so the storage cannot be reused for another grid:
+
+```python
+import pde
+
+storage = pde.MemoryStorage(write_mode="truncate")
+for size in [16, 32]:
+    field = pde.ScalarField.random_uniform(pde.UnitGrid([size]))
+    pde.DiffusionPDE().solve(field, 1, dt=0.1, tracker=storage.tracker(1))
+# ValueError: Data shape incompatible with stored data
+```
+
+`FileStorage` removes the old data first, together with its shape and dtype. `MemoryStorage` now does the same. Data that is appended still needs to have the same shape.
+
+The new test writes fields with different grids, dtypes, and types to both storages.
+
+Assisted by Claude Code
